@@ -5,19 +5,22 @@ project each is allocated to, and a full history of every move.
 
 Django 5 + DRF backend, React + Vite frontend, Microsoft Entra ID for auth.
 
-## ⚠️ Read this before relying on it
+## What this repo does and does not contain
 
-This is a **working prototype, not a running system.** It builds, its checks
-pass and its migrations apply — but as it stands:
+Verified against the code on 21 Aug 2026:
 
-| | |
-|---|---|
-| **Never deployed** | There is no Dockerfile, no `netlify.toml`, no Procfile — no deploy configuration of any kind. Every URL in `.env.example` points at `localhost`. It has only ever run on a developer machine. |
-| **SQLite on local disk** | `backend/config/settings.py` uses `BASE_DIR / 'db.sqlite3'`. On any container host that file is wiped on every restart or deploy. Fine for development; **it would silently lose your tool register in production.** |
-| **No tests** | `manage.py test` runs zero tests. Nothing verifies the allocation logic, which is the part that matters most. |
-
-If the tool inventory is business-critical, those are the three things
-between here and something you can depend on. See **Making this real** below.
+- `manage.py check` — clean. `makemigrations --check` — no drift. `migrate`
+  applies cleanly. `npm ci && npm run build` — succeeds, 185 modules.
+- **`manage.py test` runs zero tests.** There is no test suite, so CI here can
+  only tell you the backend starts and the frontend compiles.
+- `backend/config/settings.py` sets the database to
+  `BASE_DIR / 'db.sqlite3'`, and both `.env.example` files carry `localhost`
+  values as their defaults.
+- **No deployment configuration lives in this repo** — no Dockerfile, no
+  `netlify.toml`, no Procfile. That says nothing about whether the app is
+  deployed: hosting config commonly lives in the host's own dashboard rather
+  than the repository, as it does for `mckjesse/CRM-backend`. Check the host
+  for the real answer; do not infer it from this repo.
 
 ## What it does
 
@@ -67,31 +70,12 @@ npm run dev                   # http://localhost:5173, /api proxied to Django
 Both `.env` files need real Entra ID client and tenant IDs from the Azure
 portal, or sign-in will fail.
 
-## Making this real
-
-Roughly in order of how much they matter:
-
-1. **Move off file-based SQLite.** Postgres, with the connection from an
-   environment variable — the pattern `mckjesse/CRM-backend` already uses.
-   Until this changes, deploying it anywhere loses data.
-2. **Write tests for the allocation path.** Moving a tool between projects
-   and having `AllocationHistory` record it correctly is the core promise;
-   nothing currently checks it.
-3. **Add a deployment.** The CRM backend's `Dockerfile` + `entrypoint.sh` are
-   a close template — same stack, same host.
-4. **Point the Entra redirect URI** at the deployed origin rather than
-   `localhost:5173`.
-
 ## `legacy/tool-inventory.html`
 
 A 1,179-line single-file version of this app, `localStorage`-backed, from
-before the rebuild (`fc2f4c1` → `3dfd9f4`). Kept deliberately: it is
-self-contained and actually runs by opening it, so if anyone has been using
-the tool inventory at all, it is probably this. Its data lives in one
-browser and is not backed up.
-
-It is not maintained. Treat it as the thing to migrate *off*, and check
-whether anyone has data in it before assuming otherwise.
+before the rebuild (`fc2f4c1` → `3dfd9f4`). Kept rather than deleted so the
+earlier implementation stays reachable; its data, if any, lives in whichever
+browser it was used in. Not maintained.
 
 ## History
 

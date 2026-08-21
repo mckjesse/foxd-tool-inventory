@@ -9,11 +9,15 @@ Plant and equipment tracking across project sites: Django 5 + DRF backend
 (`backend/`), React + Vite frontend (`frontend/`), Microsoft Entra ID auth.
 `main` is the only branch that matters.
 
-**It is a prototype that has never been deployed.** Do not assume otherwise
-from how complete it looks. Three things are missing and they are load-bearing:
-file-based SQLite, no deployment configuration, and zero tests. The README
-spells out each. If you are asked to "fix" or "extend" this app, ask whether
-the actual goal is one of those three first.
+**This repo contains no deployment configuration** — no Dockerfile, no host
+config. Do not conclude from that that the app is not deployed; hosting is
+often configured in the host's dashboard instead, as it is for
+`mckjesse/CRM-backend`. Check the host before changing anything that could
+affect a running service.
+
+There is **no test suite**, so a green CI run means the backend starts and the
+frontend compiles — nothing about correctness. The README lists what was
+actually verified.
 
 ## Non-negotiable invariant
 
